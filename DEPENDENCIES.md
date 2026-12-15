@@ -17,6 +17,7 @@ Installed with the package (`pip install snowflake-semantic-tools`).
 | snowflake-connector-python (with `secure-local-storage`) | >=4.7.1,<5.0 | Apache 2.0 | ✅ Permissive |
 | certifi | >=2026.10.19 | MPL-2.0 | ⚠️ Weak copyleft, used unmodified |
 | cryptography | >=46.0.5 | Apache 2.0 or BSD-3-Clause | ✅ Permissive |
+| filelock | >=4.3.0,<5 | MIT | Permissive |
 | click | >=8.3.3,<9.0 | BSD-3-Clause | ✅ Permissive |
 | textual | >=8.2,<9.0 | MIT | ✅ Permissive |
 | msgspec | >=0.22,<0.23 | BSD-3-Clause | ✅ Permissive |
@@ -29,6 +30,10 @@ requires them too. certifi is MPL-2.0: a file-level copyleft whose conditions at
 own files, which SST neither modifies nor bundles. Its floor is above the connector's on purpose:
 every certifi before 2026.10.19 trusts the emSign root behind the compromised eMudhra
 intermediates ([GHSA-6q48-6c7w-9gw2](https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2)).
+
+filelock is declared directly to enforce a security floor on the connector's transitive dependency,
+including installations that do not use `poetry.lock`. Version 4.3.0 addresses the audit findings
+reported for the previously locked 4.2.4; the upper bound matches the connector's constraint.
 
 Textual draws the `sst ask` conversation; its tree is listed below with the connector's.
 
@@ -48,10 +53,9 @@ own metadata names a copyleft or proprietary license.
 | asn1crypto | snowflake-connector-python | MIT |
 | backports-tarfile | jaraco-context (Python < 3.12) | MIT |
 | boto3 | snowflake-connector-python | Apache 2.0 |
-| botocore | snowflake-connector-python, boto3 | Apache 2.0 |
+| botocore | snowflake-connector-python, boto3; locked to 1.43.117 within boto3's compatible range | Apache 2.0 |
 | cffi | cryptography (CPython) | MIT-0 |
 | charset-normalizer | requests | MIT |
-| filelock | snowflake-connector-python; locked to 4.3.0 to address the security audit findings in 4.2.4 | MIT |
 | idna | requests | BSD-3-Clause |
 | importlib-metadata | keyring (Python < 3.12) | Apache 2.0 |
 | jaraco-classes | keyring | MIT |
