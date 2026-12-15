@@ -51,7 +51,7 @@ own metadata names a copyleft or proprietary license.
 | botocore | snowflake-connector-python, boto3 | Apache 2.0 |
 | cffi | cryptography (CPython) | MIT-0 |
 | charset-normalizer | requests | MIT |
-| filelock | snowflake-connector-python | MIT |
+| filelock | snowflake-connector-python; locked to 4.3.0 to address the security audit findings in 4.2.4 | MIT |
 | idna | requests | BSD-3-Clause |
 | importlib-metadata | keyring (Python < 3.12) | Apache 2.0 |
 | jaraco-classes | keyring | MIT |
