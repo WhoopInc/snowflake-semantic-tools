@@ -31,6 +31,8 @@ snowflake-connector-python = {extras = ["secure-local-storage"], version = ">=4.
 # bundle would let a forged certificate intercept SST's TLS.
 certifi = ">=2026.10.19"
 cryptography = ">=46.0.5"
+# Security floor for the connector's transitive dependency, including installs without the lockfile.
+filelock = ">=4.3.0,<5"
 click = ">=8.3.3,<9.0"
 # The full-screen `sst ask` conversation; imported only when one opens.
 textual = ">=8.2,<9.0"

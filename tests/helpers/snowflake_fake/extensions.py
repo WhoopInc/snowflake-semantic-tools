@@ -142,7 +142,8 @@ def _alter(
         _set_default(extension, " ".join(tokens[4:]).split("=", 1)[1].strip().strip("'\""))
     elif clause == "UNSET DEFAULT_VERSION":
         _follow_newest(extension)
-    elif clause.startswith("VERSION ") and "SET TAG" in clause:
+    elif clause.startswith("VERSION ") and clause.split()[2:5] == ["SET", "TAG", "SNOWFLAKE.TAGS.CERTIFICATION_STATUS"]:
+        # Legacy CORE tags still succeed, but no longer change the catalog's certification.
         label = tokens[5].casefold()
         for version in versions(extension):
             if label in (str(version["alias"]).casefold(), str(version["name"]).casefold()):

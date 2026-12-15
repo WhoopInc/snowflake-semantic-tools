@@ -89,7 +89,7 @@ SPECS: tuple[ErrorSpec, ...] = (
         Severity.ERROR,
         "Certification attempted by moving schemas",
         "skill '{artifact}': certification would change its schema",
-        "certify with the SNOWFLAKE.CORE.CERTIFICATION_STATUS tag",
+        "certify with the SNOWFLAKE.TAGS.CERTIFICATION_STATUS tag",
         condition=(
             "a certified release targets another schema than state recorded for the extension; the release is blocked"
         ),

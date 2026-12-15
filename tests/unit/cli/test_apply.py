@@ -145,7 +145,9 @@ def test_apply_requires_confirmation_and_accepts_current_saved_plan(
     # and the two Cortex Code profiles, whose CREATE AGENT carries its marker as each agent's does.
     assert len(apply_port.scripts) == 24
     first_lines = [statements[0].split("\n", 1)[0] for statements in apply_port.scripts]
-    assert sum("CERTIFICATION_STATUS" in line and "JAFFLE_CATALOGUE" in line for line in first_lines) == 1
+    assert (
+        sum("SNOWFLAKE.TAGS.CERTIFICATION_STATUS" in line and "JAFFLE_CATALOGUE" in line for line in first_lines) == 1
+    )
     assert sum("CERTIFICATION_STATUS" in line for line in first_lines) == 1
     assert sum("JAFFLE_TOOLKIT" in line for line in first_lines) == 1
     assert not any(line.startswith("ALTER CORTEX EXTENSION") and " ADD VERSION " in line for line in first_lines)

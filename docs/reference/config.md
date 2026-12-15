@@ -233,7 +233,7 @@ Defaults for skills, overridable per folder and by a skill's own `config:`. A sk
 | `skills.+database` | identifier | the target database | Database for skill extensions. |
 | `skills.+schema` | identifier | the target schema | Schema for skill extensions. |
 | `skills.+bundle_stage` | identifier or three-part name |  | Internal stage that `ADD VERSION` reads from; created when absent. Unset, the skill does not publish. |
-| `skills.+certified` | boolean | `false` | Tag each new skill version `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'`. |
+| `skills.+certified` | boolean | `false` | Tag each new skill version `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'`. |
 | `skills.+version_prefix` | string | `SST_` | Prefix of every version alias; the rest is 12 hex characters of the digest. |
 | `skills.<route>` | block |  | Folder route: overrides for the skills under that directory. |
 
@@ -246,7 +246,7 @@ Defaults for plugins, overridable per folder and by a plugin's own `config:`. A 
 | `plugins.+database` | identifier | the target database | Database for plugin extensions. |
 | `plugins.+schema` | identifier | the target schema | Schema for plugin extensions. |
 | `plugins.+bundle_stage` | identifier or three-part name |  | Internal stage that `ADD VERSION` reads from; created when absent. Unset, the plugin does not publish. |
-| `plugins.+certified` | boolean | `false` | Tag each new plugin version `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'`. |
+| `plugins.+certified` | boolean | `false` | Tag each new plugin version `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'`. |
 | `plugins.+version_prefix` | string | `SST_` | Prefix of every plugin version alias; the rest is 12 hex characters of the bundle digest. |
 | `plugins.<route>` | block |  | Folder route: overrides for the plugins under that directory. |
 

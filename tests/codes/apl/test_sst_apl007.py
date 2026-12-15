@@ -16,7 +16,7 @@ def test_sst_apl007_fires() -> None:
     assert diagnostic.message.startswith(
         "skill:month-close: tags could not be applied: ALTER CORTEX EXTENSION DB.S.MONTH_CLOSE VERSION"
     )
-    assert " SET TAG SNOWFLAKE.CORE.CERTIFICATION_STATUS = " in diagnostic.message
+    assert " SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = " in diagnostic.message
     assert " failed: recorded refusal: " in diagnostic.message
 
 
