@@ -7,6 +7,8 @@ import json
 from collections.abc import Sequence
 from dataclasses import replace
 
+import pytest
+
 from snowflake_semantic_tools.app.apply import ApplyArtifacts
 from snowflake_semantic_tools.app.compile.skills import CatalogChannel, CompiledExtension, CompileSkills
 from snowflake_semantic_tools.app.lifecycle.extension_versions import version_number
@@ -273,6 +275,69 @@ def test_empty_version_and_upload_failures_are_partial_writes() -> None:
     unreadable.read_staged_file = lambda stage_path: b"tampered"  # type: ignore[method-assign]
     _, result, _ = publish(unreadable, compiled, empty_state())
     assert result.outcomes[0].error is not None and "byte for byte" in result.outcomes[0].error.message
+
+
+@pytest.mark.parametrize("artifact_type", ("skill", "plugin"))
+@pytest.mark.parametrize("certified", (False, True))
+def test_new_extension_certifies_only_when_requested(artifact_type: str, certified: bool) -> None:
+    port = FakeSnowflake(existing=())
+    compiled = {
+        key: item
+        for key, item in compile_catalog(_plugin_catalog(), replace(CHANNEL, certified=certified)).items()
+        if item.artifact_type == artifact_type
+    }
+    _, result, _ = publish(port, compiled, empty_state())
+    assert result.success, result.diagnostics
+    [item] = compiled.values()
+    release = item.release
+    tags = [text for script in port.scripts for text in script if "SET TAG" in text]
+    expected = (
+        f"ALTER CORTEX EXTENSION {release.target.sql} VERSION {release.alias} "
+        "SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'"
+    )
+    assert tags == ([expected] if certified else [])
+    [version] = port.extension_versions(release.target)
+    assert version.certification_status == ("CERTIFIED" if certified else None)
+
+
+@pytest.mark.parametrize("artifact_type", ("skill", "plugin"))
+def test_certification_repairs_a_legacy_tag_without_republishing(artifact_type: str) -> None:
+    port = FakeSnowflake(existing=())
+    catalog = _plugin_catalog()
+    compiled = {key: item for key, item in compile_catalog(catalog).items() if item.artifact_type == artifact_type}
+    _, initial, after = publish(port, compiled, empty_state())
+    assert initial.success
+    [item] = compiled.values()
+    release = item.release
+    legacy = statement(
+        f"ALTER CORTEX EXTENSION {release.target.sql} VERSION {release.alias} "
+        "SET TAG SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'"
+    )
+    assert port.execute_script((legacy,)).ok
+    [version] = port.extension_versions(release.target)
+    assert version.certification_status is None
+    assert observation(port, release.target).latest_certified_version is None
+    certified = {
+        key: item
+        for key, item in compile_catalog(catalog, replace(CHANNEL, certified=True)).items()
+        if item.artifact_type == artifact_type
+    }
+    uploads, sent = len(port.uploads), len(port.scripts)
+    changeset, repaired, after = publish(port, certified, after)
+    assert [change.action for change in changeset.changes] == [Action.UPDATE]
+    assert repaired.success, repaired.diagnostics
+    assert [text for script in port.scripts[sent:] for text in script] == [
+        f"ALTER CORTEX EXTENSION {release.target.sql} VERSION {release.alias} "
+        "SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'"
+    ]
+    [repaired_version] = port.extension_versions(release.target)
+    assert repaired_version.name == version.name and repaired_version.alias == version.alias
+    assert repaired_version.certification_status == "CERTIFIED"
+    assert len(port.uploads) == uploads
+    sent = len(port.scripts)
+    changeset, result, _ = publish(port, certified, after)
+    assert result.success and [change.action for change in changeset.changes] == [Action.NOOP]
+    assert len(port.scripts) == sent and len(port.uploads) == uploads
 
 
 def test_comment_drift_and_certification_with_readback() -> None:

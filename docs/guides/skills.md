@@ -195,7 +195,8 @@ the rest of `SKILL.md`, so a `config:` there is part of the bundle's content.
 - Every version is built from the complete bundle, so a deleted
   file is gone from the next version; neither is configurable.
 - `+certified: true` tags each new version with
-  `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'` and reads the tag back.
+  `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'` and verifies certification
+  through catalog metadata.
   There is no un-certify step.
 - Certification decides what the catalog serves. Once any version of an
   extension is certified, catalog users receive the latest certified version

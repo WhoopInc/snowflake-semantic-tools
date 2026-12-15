@@ -5369,7 +5369,7 @@ Note: A new skill schema has to be provisioned before any agent can use it.
 
 Raised when a certified release targets another schema than state recorded for the extension; the release is blocked.
 
-Fix: certify with the SNOWFLAKE.CORE.CERTIFICATION_STATUS tag
+Fix: certify with the SNOWFLAKE.TAGS.CERTIFICATION_STATUS tag
 
 Note: A schema move changes the extension's name, which breaks every pinned reference.
 

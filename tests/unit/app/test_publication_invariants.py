@@ -58,10 +58,14 @@ def test_a_grouping_folder_alone_never_moves_an_extension_out_of_its_channel_sch
 
 def test_a_certified_publish_tags_the_version_and_issues_no_grant() -> None:
     port = FakeSnowflake(existing=())
-    _, result, _ = publish_skill(port, compiled_skill(certified=True))
+    compiled = compiled_skill(certified=True)
+    _, result, _ = publish_skill(port, compiled)
     assert result.success, result.outcomes
     statements = [statement.upper() for script in port.scripts for statement in script]
-    assert any("SET TAG SNOWFLAKE.CORE.CERTIFICATION_STATUS" in statement for statement in statements)
+    assert [statement for statement in statements if "SET TAG" in statement] == [
+        f"ALTER CORTEX EXTENSION {compiled.release.target.sql} VERSION {compiled.release.alias} "
+        "SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'"
+    ]
     assert not any(statement.lstrip().startswith(("GRANT ", "REVOKE ")) for statement in statements)
     codes = [item.code for item in validate_config({"skills": {"+grant_read_to": ["ANALYST"]}})]
     assert "SST-CFG043" in codes

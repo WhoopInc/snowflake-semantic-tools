@@ -511,7 +511,7 @@ class _Run(PublicationRun[CatalogPublicationPort]):
         failure = self._execute(
             sql(
                 "ALTER CORTEX EXTENSION {target} VERSION {alias} "
-                "SET TAG SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'",
+                "SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'",
                 target=qname(release.target),
                 alias=_alias(release.alias),
             ),

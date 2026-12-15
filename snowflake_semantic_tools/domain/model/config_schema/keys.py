@@ -540,7 +540,7 @@ CONFIG_SCHEMA: tuple[ConfigKey, ...] = (
     _key(
         "skills.+certified",
         _B,
-        "Tag each new skill version `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'`.",
+        "Tag each new skill version `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'`.",
         default="false",
     ),
     _key(
@@ -577,7 +577,7 @@ CONFIG_SCHEMA: tuple[ConfigKey, ...] = (
     _key(
         "plugins.+certified",
         _B,
-        "Tag each new plugin version `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'`.",
+        "Tag each new plugin version `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'`.",
         default="false",
     ),
     _key(
