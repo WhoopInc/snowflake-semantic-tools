@@ -247,6 +247,11 @@ _COMMAND_OPTION_HELP: Mapping[tuple[str, str], str] = {
         "Write what each update changes, member by member, as a unified diff here instead of "
         "`sst_target/plan.<target>.diff`. Refused with `--no-diff`."
     ),
+    ("sst plan", "--show-unchanged"): (
+        "List each unchanged artifact as a row of its own, in plan order, instead of one line that "
+        "counts them, which is the default, also with `--verbose`. Changes only the human report: JSON "
+        "and agent output, the saved plan, and the exit code are the same with or without it."
+    ),
     ("sst plan", "--names-only"): "Print the name of each changed artifact, one per line, and nothing else.",
     ("sst plan", "--no-detailed-exitcode"): "Exit 0 when changes are pending, instead of 2.",
     ("sst plan", "--state"): (
