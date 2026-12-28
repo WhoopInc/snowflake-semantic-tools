@@ -15,7 +15,7 @@ from snowflake_semantic_tools.cli.render.terminal import PLAIN
 from snowflake_semantic_tools.domain.model.identifier import SchemaScope
 from snowflake_semantic_tools.domain.model.lifecycle import Action, ChangeSet
 from tests.helpers import artifact_builders as builders
-from tests.helpers.cli_projects import common, compile_project, invoke_with_port
+from tests.helpers.cli_projects import common, compile_project, invoke_with_port, on_a_terminal
 from tests.helpers.published_target import published
 from tests.helpers.reference_project import project_copy
 from tests.helpers.snowflake_fake import FakeSnowflake
@@ -127,6 +127,27 @@ def test_only_show_unchanged_lists_unchanged_rows_whatever_the_verbosity(
     assert ("= unchanged" in result.stdout) is listed
     assert ("unchanged (--show-unchanged lists them)" in result.stdout) is not listed
     assert "~ update" in result.stdout
+
+
+@pytest.mark.parametrize("verbose", [False, True])
+def test_apply_confirmation_keeps_verbose_as_the_unchanged_switch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verbose: bool
+) -> None:
+    project, port = _published(tmp_path, monkeypatch)
+    on_a_terminal(monkeypatch)
+    flags = ["--verbose"] if verbose else []
+    result = invoke_with_port(
+        monkeypatch,
+        port,
+        ["apply", *common(project), "--target", "dev", *flags],
+        input="n\n",
+    )
+    assert result.exit_code == 130, result.output
+    assert "Apply this plan?" in result.stderr
+    assert "~ update" in result.stdout and "semantic_view:jaffle_menu" in result.stdout
+    assert result.stdout.count("= unchanged") == (16 if verbose else 0)
+    assert ("16 unchanged (--verbose lists them)" in result.stdout) is not verbose
+    assert "--show-unchanged" not in result.output
 
 
 def test_names_only_wins_over_show_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
