@@ -6,7 +6,7 @@ $ sst --project-dir <project> --manifest <manifest> plan --target dev --no-plan-
           expression:
             - COUNT(ORDER_ITEMS.ORDER_ITEM_ID)
             + COUNT(DISTINCT ORDER_ITEMS.ORDER_ITEM_ID)
-  16 unchanged (--verbose lists them)
+  16 unchanged (--show-unchanged lists them)
 --- stderr
 ~ plan: 0 to create, 1 to update, 0 to prune; 16 unchanged - 0 errors, 0 warnings - <n>s
   hidden: 18 info (--show-info)

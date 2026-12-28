@@ -2,7 +2,7 @@
 
 Rows are laid out in columns fitted to the terminal, the widest column cut first. A plan lists
 what it would change in the order apply would change it, and counts what stays the same, so the
-few lines that matter are not lost among the unchanged ones; `--verbose` lists those too.
+few lines that matter are not lost among the unchanged ones; `sst plan --show-unchanged` lists those too.
 """
 
 from __future__ import annotations
@@ -114,7 +114,8 @@ def plan_lines(
     changeset: ChangeSet,
     style: Style,
     *,
-    verbose: bool = False,
+    show_unchanged: bool = False,
+    hint: str = "--show-unchanged lists them",
     full: bool = False,
     more: str = "--full shows all",
     unchecked: bool = False,
@@ -124,9 +125,9 @@ def plan_lines(
     An update names the members it changes, or the properties when it was not compared member by
     member, and is followed by what changes in each member, cut short where long with `more` said
     of the rest. A prune SST only reports is marked `report only`. Unchanged artifacts are
-    counted on one line, unless `verbose` lists them. With `full`, the member diff is not cut, and
-    each update is followed by its properties' before and after, and the definition it replaces
-    when `--capture-prior` read it.
+    counted on one line that ends with `hint`, unless `show_unchanged` lists them. With `full`, the
+    member diff is not cut, and each update is followed by its properties' before and after, and the
+    definition it replaces when `--capture-prior` read it.
 
     Each absent schema apply creates first is a row of its own, before the changes; `unchecked`
     marks them as a recorded observation found them, which `--use-cached-state` did not check.
@@ -139,9 +140,9 @@ def plan_lines(
         `          comment:`
         `            - Revenue before tax.`
         `            + Revenue before tax, in dollars.`
-        `  29 unchanged (--verbose lists them)`
+        `  29 unchanged (--show-unchanged lists them)`
     """
-    listed = [change for change in changeset.changes if verbose or change.action is not Action.NOOP]
+    listed = [change for change in changeset.changes if show_unchanged or change.action is not Action.NOOP]
     rows = [_plan_row(change, changeset.manifest_id) for change in listed]
     laid = table(rows, style.terminal.width - 2, keep=1)
     mark = "  " + style("(recorded; unchecked)", "dim") if unchecked else ""
@@ -156,8 +157,8 @@ def plan_lines(
         if full:
             lines += _detail(change, changeset.manifest_id, style)
     unchanged = sum(change.action is Action.NOOP for change in changeset.changes)
-    if unchanged and not verbose:
-        lines.append("  " + style(f"{unchanged} unchanged (--verbose lists them)", "dim"))
+    if unchanged and not show_unchanged:
+        lines.append("  " + style(f"{unchanged} unchanged ({hint})", "dim"))
     return lines
 
 

@@ -120,6 +120,7 @@ def _refuse_invocation(
 @threads_option()
 @click.option("--full", is_flag=True)
 @click.option("--names-only", is_flag=True)
+@click.option("--show-unchanged", is_flag=True)
 @no_detailed_exitcode_option()
 @validation_options()
 @command_body("plan", refusals=_refuse_invocation)
@@ -145,6 +146,7 @@ def plan(
     threads: int | None,
     full: bool,
     names_only: bool,
+    show_unchanged: bool,
     no_detailed_exitcode: bool,
     strict: bool | None,
     snowflake_syntax_check: bool | None,
@@ -159,7 +161,9 @@ def plan(
     by hand in either way is blocked (SST-PLN014).
     The plan is saved as `sst_target/plan.json` unless --plan-out or --no-plan-out says
     otherwise, and each create's and update's statements go to `sst_target/sql`, or --sql-out.
-    `--names-only` prints only the name of each changed artifact, and wins over `--full`.
+    `--names-only` prints only the name of each changed artifact, and wins over `--full` and
+    `--show-unchanged`. Unchanged artifacts are counted on one line, even with `--verbose`;
+    `--show-unchanged` lists them. JSON output always lists every change.
     Each update is followed by what it changes, member by member, the live object against what
     SST renders, cut short where long; all of it is written as a unified diff to
     `sst_target/plan.<target>.diff`, or --diff-out, on every plan. `--no-diff` skips reading
@@ -196,7 +200,8 @@ def plan(
     )
     plan_path = None if no_plan_out else destination
     paths_written = _Written(plan_path, sql_path, observed_path, diff_path)
-    report = _plan_report(request, ready, saved, paths_written, no_detailed_exitcode, full=full, names_only=names_only)
+    flags = _Shown(full=full, names_only=names_only, show_unchanged=show_unchanged)
+    report = _plan_report(request, ready, saved, paths_written, no_detailed_exitcode, flags)
     disagreement = strict_disagreement(paths, strict)
     return dataclasses.replace(report, diagnostics=DiagnosticBag((*disagreement, *report.diagnostics)))
 
@@ -224,6 +229,15 @@ class _Written:
     sql: Path
     observation: Path | None
     diff: Path
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _Shown:
+    """What the human report shows: `--full`, `--names-only` and `--show-unchanged`."""
+
+    full: bool
+    names_only: bool
+    show_unchanged: bool
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -290,9 +304,7 @@ def _plan_report(
     saved: SavedPlan,
     written: _Written,
     no_detailed_exitcode: bool,
-    *,
-    full: bool,
-    names_only: bool,
+    flags: _Shown,
 ) -> CommandResult:
     """Report a plan, exiting as `plan_exit_code` says.
 
@@ -320,7 +332,7 @@ def _plan_report(
     }
     if request.partial:
         data["partial"] = {"excluded": partial_excluded(ready.result.diagnostics)}
-    if names_only:
+    if flags.names_only:
         return CommandResult(
             exit_code,
             shown,
@@ -334,7 +346,13 @@ def _plan_report(
     def human() -> None:
         if ready.cached is not None:
             click.echo(f"planned from the observation recorded at {ready.cached.fetched_at} ({ready.cached.age} old)")
-        print_plan(changeset, full=full, more=f"all of it in {written.diff}", unchecked=ready.cached is not None)
+        print_plan(
+            changeset,
+            show_unchanged=flags.show_unchanged,
+            full=flags.full,
+            more=f"all of it in {written.diff}",
+            unchecked=ready.cached is not None,
+        )
 
     return CommandResult(
         exit_code,

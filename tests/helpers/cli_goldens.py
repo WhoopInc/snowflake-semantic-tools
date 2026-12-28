@@ -244,6 +244,20 @@ CASES = (
     Case("agent-validate-errors", _broken, ("-o", "agent", *_OFFLINE, "validate"), variants=("plain",)),
     Case("plan-updates", _compiled, (*_OFFLINE, "plan", "--target", "dev", "--no-plan-out"), connect=_one_update),
     Case(
+        "plan-updates-verbose",
+        _compiled,
+        (*_OFFLINE, "-v", "plan", "--target", "dev", "--no-plan-out"),
+        variants=("plain",),
+        connect=_one_update,
+    ),
+    Case(
+        "plan-updates-show-unchanged",
+        _compiled,
+        (*_OFFLINE, "plan", "--target", "dev", "--no-plan-out", "--show-unchanged"),
+        variants=("plain",),
+        connect=_one_update,
+    ),
+    Case(
         "diff-targets",
         _compiled,
         (*_OFFLINE, "diff", "--from", "dev", "--to", "prod"),

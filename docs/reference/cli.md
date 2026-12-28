@@ -555,7 +555,9 @@ the properties `plan.drift_check` compares are as apply read them back; an objec
 by hand in either way is blocked (SST-PLN014).
 The plan is saved as `sst_target/plan.json` unless --plan-out or --no-plan-out says
 otherwise, and each create's and update's statements go to `sst_target/sql`, or --sql-out.
-`--names-only` prints only the name of each changed artifact, and wins over `--full`.
+`--names-only` prints only the name of each changed artifact, and wins over `--full` and
+`--show-unchanged`. Unchanged artifacts are counted on one line, even with `--verbose`;
+`--show-unchanged` lists them. JSON output always lists every change.
 Each update is followed by what it changes, member by member, the live object against what
 SST renders, cut short where long; all of it is written as a unified diff to
 `sst_target/plan.<target>.diff`, or --diff-out, on every plan. `--no-diff` skips reading
@@ -590,6 +592,7 @@ sst plan [OPTIONS]
 | `--threads` | INTEGER RANGE |  | Sessions to validate and observe on at once, 1 to 16, else `$SST_THREADS`, else `session.threads`, else 4; 1 reads serially. The plan is the same for any count. |
 | `--full` | flag |  | Also print, under each update, the properties it changes on the object, and the definition it replaces when `--capture-prior` read it; and show each member's diff whole, not cut short. |
 | `--names-only` | flag |  | Print the name of each changed artifact, one per line, and nothing else. |
+| `--show-unchanged` | flag |  | List each unchanged artifact as a row of its own, in plan order, instead of one line that counts them, which is the default, also with `--verbose`. Changes only the human report: JSON and agent output, the saved plan, and the exit code are the same with or without it. |
 | `--no-detailed-exitcode` | flag |  | Exit 0 when changes are pending, instead of 2. |
 | `--strict / --no-strict` | flag |  | Promote every warning to an error, except those marked never promoted; `--no-strict` promotes none. Else `$SST_STRICT`, else `validation.strict`, off when unset. A warning about an artifact the selection leaves out stays one. |
 | `--snowflake-syntax-check / --no-snowflake-syntax-check` | flag |  | Connects: compile expressions against Snowflake, and run each model `snowflake.orchestration_models` allows in a throwaway agent. Defaults to `validation.snowflake_syntax_check`. Unset, that is SST-CFG031, and the check runs only with SST-CFG031 demoted. |

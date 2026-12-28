@@ -374,7 +374,13 @@ def _confirmed_options(
         notes = DiagnosticBag((stale,) if stale is not None else ())
     sql_path = write_plan_sql(request.project_dir, changeset, sql_out)
     if changeset.writes and not confirmed:
-        print_plan(changeset, more="sst plan --full shows all")
+        # The confirmation keeps `--verbose` as the switch that lists unchanged artifacts.
+        print_plan(
+            changeset,
+            show_unchanged=render_policy().verbose,
+            hint="--verbose lists them",
+            more="sst plan --full shows all",
+        )
         confirm("Apply this plan?")
     options = ApplyOptions(
         parallelism=apply_parallelism(request.paths, threads),

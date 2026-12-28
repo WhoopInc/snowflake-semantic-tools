@@ -31,6 +31,13 @@ sst plan --target prod --output json > plan.json || test $? -eq 2
   failure. `--no-detailed-exitcode` makes it exit `0` with changes pending
   instead. It also saves the plan to `sst_target/plan.json` (`--plan-out` to put
   it elsewhere).
+- The human report of `plan` lists only what changes: each create, update,
+  prune and blocked artifact, then one line that counts the unchanged ones.
+  `--verbose` adds diagnostic detail but does not list the unchanged artifacts;
+  `--show-unchanged` lists them. Before this flag, `--verbose` listed them, so a
+  log that needs that list must now add `--show-unchanged`. The flag does not
+  change JSON or agent output, which always list every change. `sst apply`
+  still lists unchanged artifacts in its confirmation with `--verbose`.
 
 ### Reviewing what an update changes
 
