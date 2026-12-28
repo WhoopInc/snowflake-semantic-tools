@@ -8,7 +8,7 @@ https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/set-up-cowork-profi
 A profile is an AGENT object, so it publishes through the agent's own programs
 (`staged_agent`); it is not a `CompiledAgent`, so nothing that reads agents reads profiles. Its
 versions are staged under a folder of their own, so a profile can never share an agent's. A
-profile published where CoWork lists profiles, with `attach` on, also wants attaching to the
+profile with `attach` on, in any schema, also wants attaching to the
 account's CoWork object, which plan adds once it has read that object (`domain.plan.attach`).
 """
 
@@ -24,7 +24,7 @@ from snowflake_semantic_tools.app.compile.staged_agent import (
     render_agent_object,
     staged_path,
 )
-from snowflake_semantic_tools.domain.model.cowork_profile import ResolvedCoworkProfile, listed_by_cowork
+from snowflake_semantic_tools.domain.model.cowork_profile import ResolvedCoworkProfile
 from snowflake_semantic_tools.domain.model.identifier import QualifiedName
 from snowflake_semantic_tools.domain.model.lifecycle import (
     OwnershipMarker,
@@ -110,12 +110,11 @@ class CompiledCoworkProfile(StandaloneArtifact):
 
     @property
     def wants_attachment(self) -> bool:
-        """Whether plan attaches the profile to the CoWork object: `attach` is on, and CoWork lists it.
+        """Report resolved attachment intent independently of the profile's database and schema.
 
-        A rehearsal, published anywhere but SNOWFLAKE_INTELLIGENCE.PROFILES, is never attached.
+        Rehearsal targets must explicitly set `attach` to false.
         """
-        # Snowflake private preview (PrPr): CoWork profiles
-        return self.resolved.model.attach and listed_by_cowork(self.target)
+        return self.resolved.model.attach
 
     def _attached(self, rendered: RenderedArtifact) -> RenderedArtifact:
         return replace(rendered, wants_attachment=self.wants_attachment)

@@ -11,13 +11,13 @@ from snowflake_semantic_tools.domain.model.cowork_profile import (
     CoworkProfileModel,
     CoworkProfileTool,
     CoworkSubagent,
+    listed_by_cowork,
 )
 from snowflake_semantic_tools.domain.model.identifier import QualifiedName
 from snowflake_semantic_tools.domain.model.registry import SEMANTIC_REGISTRY
 from snowflake_semantic_tools.domain.validate.cowork_profile import (
     cowork_profile_diagnostics,
     schema_problems,
-    unlisted_profile,
 )
 from tests.helpers.registry_types import artifact, freeze
 
@@ -75,14 +75,10 @@ def test_agents_and_cowork_profiles_share_the_agent_object_type_and_nothing_else
     assert freeze((artifact("semantic_view"), artifact("agent", 300))).shared_object_types() == frozenset()
 
 
-def test_a_profile_outside_the_profiles_schema_is_a_rehearsal_compared_as_snowflake_resolves_it() -> None:
-    listed = QualifiedName.parse("snowflake_intelligence.profiles.everyone")
-    assert unlisted_profile(_profile(), listed) == ()
-    [found] = unlisted_profile(_profile(), QualifiedName.parse('DEV."profiles".EVERYONE'))
-    assert (found.code, found.subject, found.origin) == ("SST-VAL878", "cowork_profile:everyone", ORIGIN)
-    assert found.message == (
-        "cowork profile 'Everyone' publishes to DEV.\"profiles\", where CoWork does not list profiles"
-    )
+def test_default_schema_guard_compares_names_as_snowflake_resolves_them() -> None:
+    assert listed_by_cowork(QualifiedName.parse("snowflake_intelligence.profiles.everyone"))
+    assert not listed_by_cowork(QualifiedName.parse('DEV."profiles".EVERYONE'))
+    assert not listed_by_cowork(QualifiedName.parse('SNOWFLAKE_INTELLIGENCE."profiles".EVERYONE'))
 
 
 def test_an_agent_in_the_profiles_schema_and_a_profile_beside_an_agent_are_reported() -> None:

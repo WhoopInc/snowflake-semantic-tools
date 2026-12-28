@@ -19,7 +19,6 @@ from snowflake_semantic_tools.domain.model.cowork_profile import (
     COWORK_PROFILE_SCHEMA,
     COWORK_PROFILE_TOOLS,
     CoworkProfileModel,
-    listed_by_cowork,
 )
 from snowflake_semantic_tools.domain.model.identifier import QualifiedName
 
@@ -60,18 +59,6 @@ def cowork_profile_diagnostics(model: CoworkProfileModel) -> tuple[Diagnostic, .
                 D("SST-VAL876", origin=tool.origin, subject=model.key, artifact=model.name, index=index, type=tool.type)
             )
     return tuple(found)
-
-
-def unlisted_profile(model: CoworkProfileModel, target: QualifiedName) -> tuple[Diagnostic, ...]:
-    """Report a profile that publishes where CoWork does not list profiles: a rehearsal of one.
-
-    Diagnostics:
-        SST-VAL878: the profile's database and schema are not SNOWFLAKE_INTELLIGENCE.PROFILES.
-    """
-    if listed_by_cowork(target):
-        return ()
-    schema = f"{target.database.sql}.{target.schema.sql}"
-    return (D("SST-VAL878", origin=model.origin, subject=model.key, artifact=model.name, target=schema),)
 
 
 def schema_problems(

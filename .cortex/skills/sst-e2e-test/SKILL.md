@@ -52,10 +52,10 @@ poetry run sst -o human validate --project-dir $P --manifest $M --no-strict --no
 
 ### Pass Criteria
 - Exit code 0
-- stderr ends with `✓ validated 17 artifacts · 0 errors, 7 warnings · <time>` and `hidden: 61 info (--show-info)`
+- stderr ends with `✓ validated 17 artifacts · 0 errors, 7 warnings · <time>` and `hidden: 60 info (--show-info)`
 - The warnings and the info codes match `expected-outputs.md`: the six expected artifact warnings, plus `SST-CFG034`, which `--no-strict` itself raises because it contradicts the fixture's `validation.strict: true`
 
-Without `--no-strict`, exit 1 is expected: the fixture's `validation.strict: true` promotes the five warnings to errors (`5 errors; 0 warnings; 51 info`).
+Without `--no-strict`, exit 1 is expected: the fixture's `validation.strict: true` promotes the six artifact warnings to errors (`6 errors; 1 warning; 60 info`); `SST-CFG037` stays a warning.
 
 ---
 

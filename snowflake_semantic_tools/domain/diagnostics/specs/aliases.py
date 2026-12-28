@@ -161,6 +161,12 @@ ALIASES: Mapping[str, Alias] = _aliases(
 
 TOMBSTONES: Mapping[str, Tombstone] = _tombstones(
     (
+        "SST-VAL878",
+        "CoWork profile publishes where CoWork does not list it",
+        None,
+        "CoWork routers can live in any schema; resolved attach intent controls attachment, not their location",
+    ),
+    (
         "SST-CFG055",
         "Root-only setting set below the block root",
         None,

@@ -453,7 +453,7 @@ CONFIG_SCHEMA: tuple[ConfigKey, ...] = (
     _key(
         "cowork_profiles.+attach",
         _B,
-        "Attach each profile published to SNOWFLAKE_INTELLIGENCE.PROFILES to the account's CoWork object, "
+        "Attach each published profile, in any schema, to the account's CoWork object, "
         "and again when it was detached by hand; false leaves it unattached, and never detaches one "
         "(Snowflake private preview; "
         "https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/about-cowork-profiles).",

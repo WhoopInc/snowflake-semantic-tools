@@ -25,15 +25,15 @@ COWORK_ROUTING_DOC = "https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cort
 COWORK_PROFILE_TOOLS = frozenset(("web_search", "code_execution"))
 # The name SST gives the profile's one `agent_router` tool, and its `tool_resources` entry.
 ROUTER_NAME = "router"
-# The only schema CoWork lists profiles from.
+# CoWork Admin's default schema; also the boundary for SST's eval-placement guard.
 COWORK_PROFILE_SCHEMA = ("SNOWFLAKE_INTELLIGENCE", "PROFILES")
 
 
 def listed_by_cowork(target: QualifiedName) -> bool:
-    """Report whether CoWork lists a profile published at `target`: in SNOWFLAKE_INTELLIGENCE.PROFILES.
+    """Identify CoWork Admin's default profile schema for placement safeguards.
 
-    The database and schema are compared as Snowflake resolves them; a profile anywhere else is a
-    rehearsal of one.
+    Compare names as Snowflake resolves them. This predicate does not determine attachment
+    eligibility: a router can be attached from any schema.
     """
     return (target.database.folded, target.schema.folded) == COWORK_PROFILE_SCHEMA
 
@@ -103,9 +103,8 @@ class CoworkProfileModel:
             directory; the `cowork_profiles:` folder routes along it apply to the profile.
         settings: Each `cowork_profiles:` setting the profile resolved, by key without its `+`,
             with where its value came from.
-        attach: Attach the profile to the account's CoWork object once it is published where
-            CoWork lists profiles; False leaves it unattached, and never detaches one. Snowflake
-            private preview (PrPr).
+        attach: Attach the published profile to the account's CoWork object, in any schema;
+            False skips attachment and never detaches one. Rehearsals must explicitly opt out.
         evals: The eval dataset and config the profile's `evals:` block names, read as an
             agent's; None when it declares none.
     """

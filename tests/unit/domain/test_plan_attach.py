@@ -7,6 +7,8 @@ from dataclasses import replace
 from hashlib import sha256
 from types import MappingProxyType
 
+import pytest
+
 from snowflake_semantic_tools.domain.model.lifecycle import (
     Action,
     Change,
@@ -52,11 +54,13 @@ def test_a_create_ends_with_the_attachment_whatever_is_attached() -> None:
         assert (decided.action, _rendered(decided).attaches_to, codes) == (Action.CREATE, COWORK, ())
 
 
-def test_an_update_ends_with_the_attachment_only_when_the_profile_is_not_attached() -> None:
-    artifact = profile()
+@pytest.mark.parametrize("schema", ["PROFILES", "CUSTOM_ROUTERS"])
+def test_an_update_ends_with_the_attachment_only_when_the_profile_is_not_attached(schema: str) -> None:
+    artifact = profile(schema=schema)
+    expected_add = f"ALTER SNOWFLAKE INTELLIGENCE {COWORK} ADD AGENT {artifact.target.sql}"
     update = planned(artifact, Action.UPDATE, ChangeReason.FINGERPRINT_DIFFERS)
     detached, _ = _decided(update, reading())
-    assert texts(_rendered(detached).statements)[-1] == ADD
+    assert texts(_rendered(detached).statements)[-1] == expected_add
     assert _rendered(detached).attaches_to == COWORK
     assert _rendered(detached).adds_version is _rendered(update).adds_version
     assert _decided(update, reading(artifact)) == (update, ())

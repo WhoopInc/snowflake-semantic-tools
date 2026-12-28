@@ -200,7 +200,7 @@ Defaults for Snowflake CoWork profiles (Snowflake private preview; https://docs.
 | `cowork_profiles.+allow_auto_model` | boolean | `false` | Keep a profile's orchestration model on `auto` deliberately: true silences SST-VAL560 for it, not SST-VAL544. |
 | `cowork_profiles.+alias` | string |  | Version alias assigned after publication. |
 | `cowork_profiles.+enabled` | boolean | `true` | Whether CoWork profiles are compiled; false leaves them out of the project. |
-| `cowork_profiles.+attach` | boolean | `true` | Attach each profile published to SNOWFLAKE_INTELLIGENCE.PROFILES to the account's CoWork object, and again when it was detached by hand; false leaves it unattached, and never detaches one (Snowflake private preview; https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/about-cowork-profiles). |
+| `cowork_profiles.+attach` | boolean | `true` | Attach each published profile, in any schema, to the account's CoWork object, and again when it was detached by hand; false leaves it unattached, and never detaches one (Snowflake private preview; https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/about-cowork-profiles). |
 | `cowork_profiles.+tags` | list |  | Tags, as `name` and `value` entries, set with ALTER AGENT ... SET TAG; a closer setting replaces the list. |
 | `cowork_profiles.<route>` | block |  | Folder route: overrides for CoWork profiles under that directory. |
 

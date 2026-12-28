@@ -8,7 +8,7 @@ defines both tests. The pre-check column says where the condition can first be
 detected: `local` needs no connection, `observe` needs a read of Snowflake, and
 `runtime` is seen only while a statement runs.
 
-- Codes: 828
+- Codes: 827
 - Raised from no module: 0
 - Without a complete test file: 0
 
@@ -825,7 +825,6 @@ detected: `local` needs no connection, `observe` needs a read of Snowflake, and
 | [`SST-VAL874`](error-codes.md#sst-val874) | VAL | error | local | `snowflake_semantic_tools.app.compile.cowork_profiles.subagents` | `tests/codes/val/test_sst_val874.py` |
 | [`SST-VAL875`](error-codes.md#sst-val875) | VAL | error | local | `snowflake_semantic_tools.app.compile.cowork_profiles.subagents` | `tests/codes/val/test_sst_val875.py` |
 | [`SST-VAL876`](error-codes.md#sst-val876) | VAL | error | local | `snowflake_semantic_tools.domain.validate.cowork_profile` | `tests/codes/val/test_sst_val876.py` |
-| [`SST-VAL878`](error-codes.md#sst-val878) | VAL | info | local | `snowflake_semantic_tools.domain.validate.cowork_profile` | `tests/codes/val/test_sst_val878.py` |
 | [`SST-VAL879`](error-codes.md#sst-val879) | VAL | error | local | `snowflake_semantic_tools.domain.validate.cowork_profile` | `tests/codes/val/test_sst_val879.py` |
 | [`SST-VAL880`](error-codes.md#sst-val880) | VAL | warning | local | `snowflake_semantic_tools.domain.validate.cowork_profile` | `tests/codes/val/test_sst_val880.py` |
 | [`SST-VAL881`](error-codes.md#sst-val881) | VAL | error | local | `snowflake_semantic_tools.domain.validate.eval_subject` | `tests/codes/val/test_sst_val881.py` |
