@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import replace
 
+import pytest
+
 from snowflake_semantic_tools.app.apply import ApplyArtifacts
 from snowflake_semantic_tools.app.plan_artifacts import PlanArtifacts
 from snowflake_semantic_tools.domain.model.lifecycle import (
@@ -51,15 +53,15 @@ class _Publishing(FakeSnowflake):
         if result.ok and texts(statements)[0] in ("create agent", "set comment"):
             name = self._artifact.target
             marker = OwnershipMarker(self.manifest_id, self._artifact.fingerprint)
-            listed = ShowRow(name.name.folded, "SNOWFLAKE_INTELLIGENCE", "PROFILES", "TEST_ROLE", "now")
+            listed = ShowRow(name.name.folded, name.database.folded, name.schema.folded, "TEST_ROLE", "now")
             self.show(replace(listed, comment=marker.text, object_type="AGENT"))
             self.object_types[name.sql] = "AGENT"
             self.markers[name.sql] = marker
         return result
 
 
-def _cycle() -> tuple[RenderedArtifact, _Publishing, InMemoryStateStore]:
-    artifact = profile()
+def _cycle(schema: str = "PROFILES") -> tuple[RenderedArtifact, _Publishing, InMemoryStateStore]:
+    artifact = profile(schema=schema)
     manifest = manifest_of(artifact)
     port = _Publishing(artifact, manifest.manifest_id)
     store = InMemoryStateStore(State.empty(target()))
@@ -83,21 +85,25 @@ def _apply(changeset: ChangeSet, port: FakeSnowflake, store: InMemoryStateStore)
     assert use_case.run(changeset, _state(store)).success
 
 
-def test_a_created_profile_ends_with_its_attachment_and_the_next_plan_attaches_nothing() -> None:
-    artifact, port, store = _cycle()
+@pytest.mark.parametrize("schema", ["PROFILES", "CUSTOM_ROUTERS"])
+def test_a_created_profile_ends_with_its_attachment_and_the_next_plan_attaches_nothing(schema: str) -> None:
+    artifact, port, store = _cycle(schema)
+    expected_add = f"ALTER SNOWFLAKE INTELLIGENCE {COWORK} ADD AGENT {artifact.target.sql}"
     created = _plan(artifact, port, store)
     [change] = created.changes
     assert change.action is Action.CREATE and change.rendered is not None
-    assert texts(change.rendered.statements) == ("create agent", "commit version", ADD)
+    assert texts(change.rendered.statements) == ("create agent", "commit version", expected_add)
     _apply(created, port, store)
-    assert port.scripts[-1][-1] == ADD
+    assert port.scripts[-1][-1] == expected_add
     assert port.intelligence_agents[COWORK] == [artifact.target.sql]
     [again] = _plan(artifact, port, store).changes
     assert (again.action, again.reason) == (Action.NOOP, ChangeReason.UNCHANGED)
 
 
-def test_a_profile_detached_by_hand_is_attached_again_and_then_left_alone() -> None:
-    artifact, port, store = _cycle()
+@pytest.mark.parametrize("schema", ["PROFILES", "CUSTOM_ROUTERS"])
+def test_a_profile_detached_by_hand_is_attached_again_and_then_left_alone(schema: str) -> None:
+    artifact, port, store = _cycle(schema)
+    expected_add = f"ALTER SNOWFLAKE INTELLIGENCE {COWORK} ADD AGENT {artifact.target.sql}"
     _apply(_plan(artifact, port, store), port, store)
     port.intelligence_agents[COWORK].clear()
     # Planned from a later compile, as in an account: the manifest id differs from the one the
@@ -112,11 +118,22 @@ def test_a_profile_detached_by_hand_is_attached_again_and_then_left_alone() -> N
     _apply(detached, port, store)
     # Only the marked comment and the attachment run: nothing is staged again, no version is
     # committed.
-    assert port.scripts[-1] == ("set comment", ADD) and len(port.uploads) == uploads
+    assert port.scripts[-1] == ("set comment", expected_add) and len(port.uploads) == uploads
     marker = port.markers[artifact.target.sql]
     assert marker is not None and marker.manifest_id == recompiled.manifest_id
     [again] = _plan(artifact, port, store, recompiled).changes
     assert again.action is Action.NOOP
+
+
+@pytest.mark.parametrize("schema", ["PROFILES", "CUSTOM_ROUTERS"])
+def test_attachment_opt_out_preserves_existing_membership(schema: str) -> None:
+    artifact, port, store = _cycle(schema)
+    _apply(_plan(artifact, port, store), port, store)
+    opted_out = replace(artifact, wants_attachment=False)
+    [change] = _plan(opted_out, port, store).changes
+    assert change.action is Action.NOOP
+    assert port.intelligence_agents[COWORK] == [artifact.target.sql]
+    assert not any("DROP AGENT" in text for script in port.scripts for text in script)
 
 
 def test_dropping_a_profile_detaches_it_so_a_prune_needs_no_statement_of_its_own() -> None:

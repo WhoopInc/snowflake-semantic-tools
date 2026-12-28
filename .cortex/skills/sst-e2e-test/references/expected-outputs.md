@@ -27,12 +27,12 @@ After a compile, `sst list --project-dir tests/fixtures/reference_project` lists
 |-------|----------|
 | Exit code | 0 |
 | stdout | empty; everything is on stderr |
-| Last two stderr lines | `✓ validated 17 artifacts · 0 errors, 7 warnings · <time>`, then `hidden: 61 info (--show-info)` |
+| Last two stderr lines | `✓ validated 17 artifacts · 0 errors, 7 warnings · <time>`, then `hidden: 60 info (--show-info)` |
 | Warnings | `SST-VAL528`, `SST-RND010`, `SST-RND013` twice, and `SST-CFG018` twice (see Known Diagnostics), plus `SST-CFG034` on `sst_config.yml`: `--no-strict` disagrees with `validation.strict: true` |
-| Infos (count) | `SST-MEM011` (15), `SST-VAL125` (9), `SST-VAL020` (7), `SST-VAL831` (5), `SST-VAL816` (4), `SST-MEM103` (3), `SST-VAL319` (3), `SST-DBT016` (2), `SST-VAL217` (2), `SST-VAL890` (2), `SST-VAL891` (2), `SST-DBT025`, `SST-VAL216`, `SST-VAL711`, `SST-VAL712`, `SST-VAL725`, `SST-VAL870`, `SST-VAL878` (1 each) |
-| Without `--no-strict` | exit 1, 6 errors, 1 warning, 61 info: the fixture's `validation.strict: true` promotes the six artifact warnings, `SST-CFG034` is not raised, and `SST-CFG037` (strict enforced with no baseline) stays a warning |
+| Infos (count) | `SST-MEM011` (15), `SST-VAL125` (9), `SST-VAL020` (7), `SST-VAL831` (5), `SST-VAL816` (4), `SST-MEM103` (3), `SST-VAL319` (3), `SST-DBT016` (2), `SST-VAL217` (2), `SST-VAL890` (2), `SST-VAL891` (2), `SST-DBT025`, `SST-VAL216`, `SST-VAL711`, `SST-VAL712`, `SST-VAL725`, `SST-VAL870` (1 each) |
+| Without `--no-strict` | exit 1, 6 errors, 1 warning, 60 info: the fixture's `validation.strict: true` promotes the six artifact warnings, `SST-CFG034` is not raised, and `SST-CFG037` (strict enforced with no baseline) stays a warning |
 
-`--output json` gives the same counts in `summary` (`"warning": 7, "info": 61`). With `--show-info`, the infos are reported and 33 `SST-DIS200` infos (which type owns each semantic-model file) are added, for 94.
+`--output json` gives the same counts in `summary` (`"warning": 7, "info": 60`). With `--show-info`, the infos are reported and 33 `SST-DIS200` infos (which type owns each semantic-model file) are added, for 93.
 
 ## Compile (`--emit-ddl`)
 

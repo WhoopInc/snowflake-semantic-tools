@@ -41,7 +41,6 @@ from snowflake_semantic_tools.domain.render.cowork_profile import (
 )
 from snowflake_semantic_tools.domain.resolve.tags import DeclaredTags
 from snowflake_semantic_tools.domain.validate.agent import AgentIdentities, published_agent_rules, spec_size
-from snowflake_semantic_tools.domain.validate.cowork_profile import unlisted_profile
 from snowflake_semantic_tools.domain.validate.shared import unmodeled_key_diagnostics
 
 __all__ = [
@@ -129,8 +128,7 @@ class CompileCoworkProfiles:
         `resolve_subagents` reports, the rules every published AGENT object shares, what
         `resolve_skills` reports, the spec keys SST does not model, then its rendered spec's
         size and what `cowork_profile_render_checks` reports, as an agent's are. Each that
-        compiles then reports that it relies on the preview, and whether CoWork lists it where
-        it publishes.
+        compiles then reports that it relies on the preview.
 
         Diagnostics:
             SST-VAL001: a profile name repeats, ignoring case.
@@ -146,7 +144,6 @@ class CompileCoworkProfiles:
             SST-VAL512: a rendered spec is over 80% of that limit.
             Every code `cowork_profile_render_checks` lists, such as SST-RND011 for a `$$`.
             SST-VAL870: a profile compiled, relying on CoWork profiles, a Snowflake private preview.
-            SST-VAL878: a compiled profile publishes outside SNOWFLAKE_INTELLIGENCE.PROFILES.
         """
         diagnostics: list[Diagnostic] = list(self._diagnostics)
         identities = AgentIdentities("cowork profile")
@@ -160,7 +157,6 @@ class CompileCoworkProfiles:
             profile = self._compile(resolved, payload)
             compiled.append(profile)
             diagnostics.append(D("SST-VAL870", origin=model.origin, subject=model.key, artifact=model.name))
-            diagnostics.extend(unlisted_profile(model, profile.target))
         return CompileResult(tuple(compiled), DiagnosticBag(diagnostics))
 
     def _resolve(self, model: CoworkProfileModel) -> tuple[ResolvedCoworkProfile, str, tuple[Diagnostic, ...]]:

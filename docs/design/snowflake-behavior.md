@@ -981,20 +981,22 @@ in [test_cowork_profile_compile.py](../../tests/unit/app/test_cowork_profile_com
 
 ### A router agent works outside SNOWFLAKE_INTELLIGENCE.PROFILES
 
-**Docs say**: an agent in `SNOWFLAKE_INTELLIGENCE.PROFILES` is a profile, and an
-agent anywhere else is a regular agent.
+**Docs say**: an agent router is an agent with an `agent_router` tool attached
+to the CoWork object, and can live in any schema. CoWork Admin lists a
+custom-schema router but cannot edit or delete it.
 
-**Server does**: an agent with an `agent_router` tool in any schema is created,
-routes when run, and can be attached to the CoWork object. Only CoWork's own
-listing reads the schema.
+**Server does**: the earlier recorded probe created a router in a scratch
+schema, ran it, and attached it to CoWork. No new live probe is claimed here.
 
-**Evidence**: `Observed`. Probe: create the same router agent in a scratch
-schema, run it with `DATA_AGENT_RUN`, and attach it with `ALTER SNOWFLAKE
-INTELLIGENCE ... ADD AGENT`; then detach and drop it.
+**Evidence**: `Observed` in that earlier probe; the current
+[routing documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork/set-up-cowork-profile-routing)
+also documents custom-schema routers. Offline compile and attachment-cycle
+tests enforce SST's schema-independent attachment intent.
 
-**SST depends on it at**: SST-VAL878 and SST-VAL880 in
-[cowork_profile.py](../../snowflake_semantic_tools/domain/validate/cowork_profile.py),
-and the rehearsal targets in [the CoWork profiles guide](../guides/cowork-profiles.md#where-it-publishes).
+**SST depends on it at**: `CompiledCoworkProfile.wants_attachment` in
+[compiled.py](../../snowflake_semantic_tools/app/compile/cowork_profiles/compiled.py).
+SST-VAL878 is retired. Separate-schema and default-schema eval guards remain;
+rehearsal targets explicitly opt out in [the CoWork profiles guide](../guides/cowork-profiles.md#where-it-publishes).
 
 ### A profile takes the staged agent lifecycle
 

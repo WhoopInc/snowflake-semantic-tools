@@ -195,10 +195,9 @@ agents:
     +schema: OPS
 
 cowork_profiles:
-  # Snowflake CoWork profiles, a Snowflake private preview. CoWork lists only the
-  # profiles in SNOWFLAKE_INTELLIGENCE.PROFILES (SST-VAL878 notes any other
-  # schema); this rehearsal schema keeps them apart from the agents' schemas
-  # (one schema for both is SST-VAL879).
+  # Snowflake CoWork profiles, a Snowflake private preview. Rehearsals explicitly
+  # opt out of attachment and keep profiles apart from agents (SST-VAL879).
+  +attach: false
   +database: "{{ target.database }}"
   +schema: PROFILES
   +orchestration_model: auto

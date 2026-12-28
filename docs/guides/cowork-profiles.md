@@ -15,7 +15,7 @@ users: which agents a question can reach, the instructions that pick one, and
 the tools the profile answers with itself. Users never choose an agent; the
 profile routes each question to the agent best suited to it.
 
-In Snowflake a profile is an AGENT in `SNOWFLAKE_INTELLIGENCE.PROFILES` whose
+In Snowflake a profile is an AGENT in any schema whose
 specification has one `agent_router` tool. SST keeps it apart from the agents
 it routes to, as the `cowork_profile` artifact type: its own folder, file, and
 checks. It publishes after those agents and is staged and versioned the way an
@@ -26,7 +26,7 @@ checks. It publishes after those agents and is staged and versioned the way an
 | Authored as | `agents/<folder>/agent.yml` | `cowork_profiles/<folder>/cowork_profile.yml` |
 | Answers with | its tools: Analyst, search, procedures, other agents | the agents it routes to, plus `web_search` and `code_execution` |
 | Router | none | always one, rendered by SST |
-| Lists in CoWork | when attached to the CoWork object | when published to `SNOWFLAKE_INTELLIGENCE.PROFILES` and attached |
+| Lists in CoWork | when attached to the CoWork object | when attached, with USAGE on its database, schema, and agent |
 
 A profile controls routing, not access: a user reaches the agents behind it
 under the grants those agents already carry.
@@ -170,22 +170,29 @@ cowork_profiles:
   # https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/about-cowork-profiles
   +database: "{{ 'SNOWFLAKE_INTELLIGENCE' if target.name == 'prod' else target.database }}"
   +schema: "{{ 'PROFILES' if target.name == 'prod' else 'COWORK_PROFILES' }}"
+  +attach: "{{ 'true' if target.name == 'prod' else 'false' }}"
 ```
 
-CoWork lists only the profiles in `SNOWFLAKE_INTELLIGENCE.PROFILES`, a schema
-the account has once, so publish there from one target. Every other target
-publishes a rehearsal: an AGENT that routes the same way when it is run
-directly, which CoWork does not list and SST never attaches. SST-VAL878 notes
-each one.
+An agent router can live in any schema: attachment and user access, not its
+location, make it available in CoWork. CoWork Admin uses
+`SNOWFLAKE_INTELLIGENCE.PROFILES` by default. Custom-schema routers remain
+code-managed: CoWork Admin lists them but cannot edit or delete them. See
+[custom-schema routers](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork/set-up-cowork-profile-routing).
+
+Rehearsal targets must explicitly set `+attach: false`, as above. They still
+route when called directly, without being attached by SST. The package default
+remains `true` for compatibility: upgrading from the schema-gated behavior can
+therefore attach custom-schema profiles that previously stayed unattached.
+Review every target's resolved setting before applying. SST-VAL878 is retired
+because a custom schema does not imply an unlisted profile.
 
 A profile and an agent never share a schema (SST-VAL879): both are AGENT
 objects, and a plan tells them apart by the schema it reads each in. An agent
 placed in `SNOWFLAKE_INTELLIGENCE.PROFILES` is SST-VAL880, because CoWork
 treats every agent there as a profile.
 
-`apply.create_schemas` can create the rehearsal schema; it never creates a
-database, so `SNOWFLAKE_INTELLIGENCE` must already exist, as it does once the
-preview is enabled.
+`apply.create_schemas` can create the profile schema; it never creates a
+database, so the selected database must already exist.
 
 ## Publishing
 
@@ -213,7 +220,7 @@ profile.
 CoWork offers a profile only once it is attached to the account's CoWork object,
 the one `SHOW SNOWFLAKE INTELLIGENCES` lists. An account has one, so SST finds
 it rather than reading its name from the configuration. `sst apply` attaches
-each profile it publishes to `SNOWFLAKE_INTELLIGENCE.PROFILES`:
+each published profile whose resolved `attach` is true, in any schema:
 
 - Creating a profile ends with
   `ALTER SNOWFLAKE INTELLIGENCE <object> ADD AGENT <profile>`.
@@ -230,8 +237,8 @@ each profile it publishes to `SNOWFLAKE_INTELLIGENCE.PROFILES`:
 
   and `--full` adds `attached: no → SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT`; plan
   JSON names the object in `attaches_to` and as the `attached` property.
-- A rehearsal, published anywhere else, is never attached, and planning one reads
-  nothing of the CoWork object.
+- A profile with `attach: false` is not attached, and planning it alone reads
+  nothing of the CoWork object. This is the required rehearsal opt-out.
 
 A plan with a profile to attach reads `SHOW SNOWFLAKE INTELLIGENCES` and then
 `SHOW AGENTS IN SNOWFLAKE INTELLIGENCE <object>`, once for the whole run. A read
@@ -282,8 +289,8 @@ alone.
   The account's attachments are shared; turning `+attach` off leaves an attached
   profile attached, for CoWork Admin to detach.
 - **Set `DEFAULT_AGENT`**, or migrate an account from a Main Agent.
-- **Grant access.** Users need USAGE on the `SNOWFLAKE_INTELLIGENCE` database,
-  the `PROFILES` schema, and the profile itself; manage those grants where your
+- **Grant access.** Users need USAGE on the profile's database,
+  its schema, and the profile itself; manage those grants where your
   other grants are managed. Attaching needs no grant on the profile, only the
   deploying role's MODIFY on the CoWork object.
 - **Ask a profile.** `sst ask` runs agents only, and an unpublished eval run

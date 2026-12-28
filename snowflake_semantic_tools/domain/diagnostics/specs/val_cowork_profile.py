@@ -119,22 +119,6 @@ SPECS: tuple[ErrorSpec, ...] = (
         ),
     ),
     spec(
-        "SST-VAL878",
-        Severity.INFO,
-        "CoWork profile publishes where CoWork does not list it",
-        "cowork profile '{artifact}' publishes to {target}, where CoWork does not list profiles",
-        "publish to SNOWFLAKE_INTELLIGENCE.PROFILES on the target CoWork users reach",
-        condition=(
-            "a compiled CoWork profile's database and schema, compared as Snowflake resolves them, are not "
-            "SNOWFLAKE_INTELLIGENCE.PROFILES"
-        ),
-        note=(
-            "Snowflake private preview. The CoWork profile routes when it is run directly, but CoWork lists only "
-            "the agents in SNOWFLAKE_INTELLIGENCE.PROFILES as profiles, so elsewhere it is a rehearsal, "
-            "such as one published by a dev target, and is never attached to CoWork."
-        ),
-    ),
-    spec(
         "SST-VAL879",
         Severity.ERROR,
         "Agent and CoWork profile publish to one schema",
@@ -251,7 +235,7 @@ SPECS: tuple[ErrorSpec, ...] = (
         note=(
             "Snowflake private preview. An eval's source table, dataset and config stage publish in "
             "its subject's schema, and eval tables, datasets and stages in CoWork's schema are "
-            "unmeasured. An info, as SST-VAL878 is: leaving the eval out is what a target that "
+            "unmeasured. An info: leaving the eval out is what a target that "
             "publishes to CoWork should do, so strict mode never blocks a plan on it."
         ),
     ),

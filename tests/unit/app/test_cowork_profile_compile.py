@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import replace
 from types import MappingProxyType
 from typing import Any
+
+import pytest
 
 from snowflake_semantic_tools.app.compile.cowork_profiles import (
     CompileCoworkProfiles,
@@ -216,15 +219,66 @@ def _attachment(tree: Mapping[str, object]) -> tuple[bool, bool, object, str]:
     return compiled.rendered_artifact.wants_attachment, published.wants_attachment, attach, published.fingerprint
 
 
-def test_a_listed_profile_wants_attaching_unless_attach_is_off_and_a_rehearsal_never_does() -> None:
-    # Snowflake private preview (PrPr): CoWork profiles. Attaching is no part of the definition,
-    # so turning it off leaves the fingerprint as it was.
-    listed = {"cowork_profiles": {"+database": "SNOWFLAKE_INTELLIGENCE", "+schema": "PROFILES"}}
-    opted_out = {"cowork_profiles": {"+database": "SNOWFLAKE_INTELLIGENCE", "+schema": "PROFILES", "+attach": False}}
-    wants, published, attach, fingerprint = _attachment(listed)
+@pytest.mark.parametrize("database,schema", [("SNOWFLAKE_INTELLIGENCE", "PROFILES"), ("DEMO_DB", "ROUTERS")])
+def test_attachment_honors_intent_in_every_schema_without_changing_fingerprints(database: str, schema: str) -> None:
+    settings: dict[str, object] = {"+database": database, "+schema": schema}
+    wants, published, attach, fingerprint = _attachment({"cowork_profiles": settings})
     assert (wants, published, attach) == (True, True, True)
-    assert _attachment(opted_out) == (False, False, False, fingerprint)
-    assert _attachment({"cowork_profiles": {"+schema": "PROFILES_DEV"}})[:3] == (False, False, True)
+    assert _attachment({"cowork_profiles": {**settings, "+attach": True}}) == (True, True, True, fingerprint)
+    assert _attachment({"cowork_profiles": {**settings, "+attach": False}}) == (False, False, False, fingerprint)
+
+
+@pytest.mark.parametrize(
+    "root,route,item,expected",
+    [(False, True, None, True), (True, False, None, False), (False, True, False, False), (True, False, True, True)],
+)
+def test_custom_schema_attachment_respects_root_route_and_item_precedence(
+    root: bool,
+    route: bool,
+    item: bool | None,
+    expected: bool,
+) -> None:
+    settings = {} if item is None else {"attach": Setting("attach", item, "config")}
+    result = compile_profiles(
+        cowork_profile(folder=("shared", "everyone"), settings=MappingProxyType(settings)),
+        agents=(described_agent(),),
+        tree={"cowork_profiles": {"+schema": "ROUTERS", "+attach": root, "shared": {"+attach": route}}},
+    )
+    [compiled] = compiled_profiles(result)
+    assert compiled.wants_attachment is expected
+    assert compiled.rendered_for_publish("0" * 64).wants_attachment is expected
+
+
+@pytest.mark.parametrize("attach", [False, True])
+def test_specialists_never_request_attachment_beside_a_custom_schema_router(attach: bool) -> None:
+    result = compile_profiles(
+        cowork_profile(),
+        agents=(described_agent(),),
+        tree={"cowork_profiles": {"+schema": "ROUTERS", "+attach": attach}},
+    )
+    [specialist] = [item for item in result.compiled if item.artifact_type == "agent"]
+    assert not specialist.rendered_artifact.wants_attachment
+    assert not specialist.rendered_for_publish("0" * 64).wants_attachment
+
+
+def test_managed_mcp_passthrough_is_preserved_and_changes_the_specification_fingerprint() -> None:
+    profiles = []
+    for types in (["external"], ["external", "managed"]):
+        mcp = {"selection": "all", "types": types}
+        result = compile_profiles(
+            cowork_profile(passthrough=MappingProxyType({"mcp_config": mcp})),
+            agents=(described_agent(),),
+            tree={"cowork_profiles": {"+schema": "ROUTERS", "+attach": True}},
+        )
+        [profile] = compiled_profiles(result)
+        published = for_cowork_publication(profile, stage=STAGE, git_sha="abc1234").rendered_for_publish("0" * 64)
+        assert json.loads(profile.payload)["mcp_config"] == mcp
+        assert published.upload_content == profile.payload.encode("utf-8")
+        assert published.wants_attachment
+        profiles.append(profile)
+    assert profiles[0].spec_fingerprint != profiles[1].spec_fingerprint
+    assert profiles[0].definition_fingerprint != profiles[1].definition_fingerprint
+    assert router_entries(profiles[0]) == router_entries(profiles[1])
 
 
 def test_an_agent_the_project_does_not_publish_enabled_keeps_the_profile_back() -> None:
@@ -301,11 +355,10 @@ def test_two_calls_reaching_one_agent_are_reported_and_a_loaded_repeat_is_not_re
     assert [item.code for item in CompileProject(inputs).run().diagnostics].count("SST-VAL873") == 1
 
 
-def test_every_compiled_profile_is_noted_as_preview_and_one_outside_the_profiles_schema_as_unlisted() -> None:
+def test_custom_schema_profiles_are_noted_as_preview_without_an_unlisted_diagnostic() -> None:
     result = compile_profiles(cowork_profile(), agents=(described_agent(),), tree={"cowork_profiles": {"+schema": "P"}})
     assert [(item.code, item.subject) for item in result.diagnostics] == [
         ("SST-VAL870", "cowork_profile:everyone"),
-        ("SST-VAL878", "cowork_profile:everyone"),
         ("SST-VAL560", "agent:sales"),
         ("SST-VAL560", "cowork_profile:everyone"),
     ]
@@ -315,7 +368,6 @@ def test_a_profile_and_an_agent_in_one_schema_and_an_agent_where_cowork_lists_pr
     beside = compile_profiles(cowork_profile(), agents=(described_agent(),), tree={})
     assert [item.code for item in beside.diagnostics] == [
         "SST-VAL870",
-        "SST-VAL878",
         "SST-VAL560",
         "SST-VAL560",
         "SST-VAL879",

@@ -117,4 +117,5 @@ RETIRED_CODES: Mapping[str, str] = MappingProxyType(
         ),
         "1.0.0",
     )
+    | {"SST-VAL878": "unreleased"}
 )

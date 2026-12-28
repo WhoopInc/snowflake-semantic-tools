@@ -10,9 +10,8 @@
 # agents it lists. It publishes after them, staged and versioned as an agent is,
 # into the schema `cowork_profiles:` in sst_config.yml places it in: here a
 # rehearsal schema, apart from the agents' JAFFLE and OPS schemas (an agent and
-# a profile in one schema is SST-VAL879). CoWork lists only the profiles in
-# SNOWFLAKE_INTELLIGENCE.PROFILES, so SST-VAL878 notes on every run that it will
-# not list this one, and SST-VAL870 that it relies on the preview.
+# a profile in one schema is SST-VAL879). The rehearsal sets +attach: false
+# explicitly in sst_config.yml. SST-VAL870 notes that it relies on the preview.
 #
 #   jaffle_concierge --+--> jaffle_analytics_agent
 #                      +--> jaffle_delivery_agent

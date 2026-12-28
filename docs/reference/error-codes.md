@@ -22,7 +22,7 @@ cannot be downgraded by any setting.
 - [Loading (LOD)](#loading-lod) -- 25 codes
 - [References (REF)](#references-ref) -- 38 codes
 - [Membership (MEM)](#membership-mem) -- 19 codes
-- [Validation (VAL)](#validation-val) -- 329 codes
+- [Validation (VAL)](#validation-val) -- 328 codes
 - [dbt (DBT)](#dbt-dbt) -- 33 codes
 - [Rendering (RND)](#rendering-rnd) -- 16 codes
 - [Manifest and state (MAN)](#manifest-and-state-man) -- 22 codes
@@ -33,7 +33,7 @@ cannot be downgraded by any setting.
 - [Snowflake (SNO)](#snowflake-sno) -- 31 codes
 - [External systems (PRT)](#external-systems-prt) -- 27 codes
 - [Internal (INT)](#internal-int) -- 13 codes
-- [Retired numbers](#retired-numbers) -- 100 numbers
+- [Retired numbers](#retired-numbers) -- 101 numbers
 
 ## Registry (REG)
 
@@ -5767,18 +5767,6 @@ Fix: keep only web_search or code_execution on the CoWork profile, and give the 
 
 Note: Snowflake private preview. A CoWork profile routes data questions to its agents; analyst, search, and chart tools belong on an agent. SST renders the profile's agent_router tool itself, so `spec.tools` cannot declare one either. https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/set-up-cowork-profile-routing
 
-### SST-VAL878
-
-**CoWork profile publishes where CoWork does not list it** (info)
-
-`cowork profile '<artifact>' publishes to <target>, where CoWork does not list profiles`
-
-Raised when a compiled CoWork profile's database and schema, compared as Snowflake resolves them, are not SNOWFLAKE_INTELLIGENCE.PROFILES.
-
-Fix: publish to SNOWFLAKE_INTELLIGENCE.PROFILES on the target CoWork users reach
-
-Note: Snowflake private preview. The CoWork profile routes when it is run directly, but CoWork lists only the agents in SNOWFLAKE_INTELLIGENCE.PROFILES as profiles, so elsewhere it is a rehearsal, such as one published by a dev target, and is never attached to CoWork.
-
 ### SST-VAL879
 
 **Agent and CoWork profile publish to one schema** (error)
@@ -5873,7 +5861,7 @@ Raised when a CoWork profile's eval, on a target that publishes the profile to S
 
 Fix: evaluate the CoWork profile's rehearsal on a target that publishes it elsewhere; it routes the same way
 
-Note: Snowflake private preview. An eval's source table, dataset and config stage publish in its subject's schema, and eval tables, datasets and stages in CoWork's schema are unmeasured. An info, as SST-VAL878 is: leaving the eval out is what a target that publishes to CoWork should do, so strict mode never blocks a plan on it.
+Note: Snowflake private preview. An eval's source table, dataset and config stage publish in its subject's schema, and eval tables, datasets and stages in CoWork's schema are unmeasured. An info: leaving the eval out is what a target that publishes to CoWork should do, so strict mode never blocks a plan on it.
 
 ### SST-VAL887
 
@@ -9473,3 +9461,9 @@ Retired because agent profiles replaced the Desktop registry, and agent profiles
 Retired because a profile's plugin() is resolved as an agent's is, so an unknown plugin is SST-REF036.
 
 Superseded by [`SST-REF036`](#sst-ref036).
+
+### SST-VAL878
+
+**CoWork profile publishes where CoWork does not list it** (retired in unreleased)
+
+Retired because CoWork routers can live in any schema; resolved attach intent controls attachment, not their location.
